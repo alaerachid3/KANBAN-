@@ -1,0 +1,34 @@
+nelmio_cors:
+    defaults:
+        # origin_regex: true → allow_origin est interprété comme une regex
+        origin_regex: true
+
+        # Regex qui autorise localhost et 127.0.0.1 sur N'IMPORTE QUEL PORT
+        # Exemples acceptés : http://localhost:5173, http://localhost:5174, http://127.0.0.1:8080
+        allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+
+        # Méthodes HTTP autorisées (OPTIONS est obligatoire pour le preflight CORS)
+        allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
+
+        # Headers que le frontend peut envoyer
+        # Authorization est INDISPENSABLE pour passer le token JWT Bearer
+        allow_headers: ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With']
+
+        # Headers que le navigateur peut lire dans la réponse
+        expose_headers: ['Link', 'Authorization']
+
+        # Durée de cache du preflight OPTIONS en secondes (1 heure)
+        max_age: 3600
+
+    paths:
+        # ── Appliquer CORS à toutes les routes /api/* ──────────────────────────
+        # Cette section surcharge les defaults pour les routes API uniquement.
+        # allow_origin: ['*'] = accepte TOUTES les origines (pratique en dev)
+        # En production, remplacer '*' par l'URL exacte du frontend.
+        '^/api':
+            allow_origin: ['*']
+            allow_headers: ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With']
+            allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
+            expose_headers: ['Authorization']
+            max_age: 3600
+

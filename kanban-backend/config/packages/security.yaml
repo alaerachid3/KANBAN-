@@ -1,0 +1,52 @@
+security:
+    # Configuration du hachage des mots de passe
+    # 'auto' utilise bcrypt par défaut (recommandé)
+    password_hashers:
+        App\Entity\Utilisateur:
+            algorithm: auto
+
+    # Définition des providers : où Symfony cherche l'utilisateur lors de l'auth
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\Utilisateur
+                # L'email est l'identifiant unique (getUserIdentifier() retourne l'email)
+                property: email
+
+    # Configuration des pare-feux (firewalls)
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        # Point d'entrée pour obtenir le token JWT
+        # LexikJWT intercepte POST /api/login_check, vérifie les credentials
+        # et retourne un token JWT si valides
+        login:
+            pattern: ^/api/login_check
+            stateless: true
+            json_login:
+                check_path: /api/login_check
+                username_path: email        # Champ à envoyer dans le JSON
+                password_path: mot_de_passe # Champ mot de passe dans le JSON
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+        # Pare-feu pour toutes les routes /api/* (protégées par JWT)
+        api:
+            pattern: ^/api
+            stateless: true # Pas de session côté serveur (REST pur)
+            jwt: ~           # LexikJWT vérifie le token Bearer dans le header Authorization
+
+    # Règles d'accès (access control)
+    access_control:
+        # Inscription libre (pas besoin d'être connecté)
+        - { path: ^/api/register, roles: PUBLIC_ACCESS }
+        # Login libre
+        - { path: ^/api/login_check, roles: PUBLIC_ACCESS }
+        # Tout le reste de l'API nécessite d'être authentifié
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+
+    # Hiérarchie des rôles : ROLE_ADMIN hérite de ROLE_USER
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_USER]

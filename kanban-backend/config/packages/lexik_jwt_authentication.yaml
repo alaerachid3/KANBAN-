@@ -1,0 +1,15 @@
+lexik_jwt_authentication:
+    # Chemin vers la clé privée RSA (générée par : php bin/console lexik:jwt:generate-keypair)
+    secret_key: '%env(resolve:JWT_SECRET_KEY)%'
+    # Chemin vers la clé publique RSA
+    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
+    # Passphrase utilisée lors de la génération des clés
+    pass_phrase: '%env(JWT_PASSPHRASE)%'
+    # Durée de validité du token en secondes (3600 = 1 heure)
+    token_ttl: '%env(int:JWT_TOKEN_TTL)%'
+    # Le token est envoyé dans le header HTTP : Authorization: Bearer {token}
+    token_extractors:
+        authorization_header:
+            enabled: true
+            prefix: Bearer
+            name: Authorization
